@@ -1,0 +1,37 @@
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+
+===== Running KoopmanTD3 (Our Method) =====
+Running KoopmanTD3 on Pendulum-v1 seed 333
+/home/jules/.pyenv/versions/3.12.12/lib/python3.12/site-packages/gym/utils/passive_env_checker.py:233: DeprecationWarning: `np.bool8` is a deprecated alias for `np.bool_`.  (Deprecated NumPy 1.24)
+  if not isinstance(terminated, (bool, np.bool8)):
+---------------------------------------
+Evaluation over 10 episodes: -1315.111
+---------------------------------------
+[KoopmanTD3] Total T: 200 Episode Num: 1 Episode T: 200 Reward: -1339.644
+[KoopmanTD3] Total T: 400 Episode Num: 2 Episode T: 200 Reward: -941.896
+[KoopmanTD3] Total T: 600 Episode Num: 3 Episode T: 200 Reward: -1808.658
+[KoopmanTD3] Total T: 800 Episode Num: 4 Episode T: 200 Reward: -1295.375
+[KoopmanTD3] Total T: 1000 Episode Num: 5 Episode T: 200 Reward: -1506.761
+---------------------------------------
+Evaluation over 10 episodes: -1315.111
+---------------------------------------
+[KoopmanTD3] Total T: 1200 Episode Num: 6 Episode T: 200 Reward: -1472.993
+[KoopmanTD3] Total T: 1400 Episode Num: 7 Episode T: 200 Reward: -1440.625
+[KoopmanTD3] Total T: 1600 Episode Num: 8 Episode T: 200 Reward: -1389.768
+[KoopmanTD3] Total T: 1800 Episode Num: 9 Episode T: 200 Reward: -1519.401
+[KoopmanTD3] Total T: 2000 Episode Num: 10 Episode T: 200 Reward: -1493.011
+---------------------------------------
+Evaluation over 10 episodes: -1472.092
+---------------------------------------
+[KoopmanTD3] Total T: 2200 Episode Num: 11 Episode T: 200 Reward: -1467.876
+[KoopmanTD3] Total T: 2400 Episode Num: 12 Episode T: 200 Reward: -1513.441
+[KoopmanTD3] Total T: 2600 Episode Num: 13 Episode T: 200 Reward: -1390.322
+[KoopmanTD3] Total T: 2800 Episode Num: 14 Episode T: 200 Reward: -1473.076
+[KoopmanTD3] Total T: 3000 Episode Num: 15 Episode T: 200 Reward: -1491.362
+---------------------------------------
+Evaluation over 10 episodes: -1466.143
+---------------------------------------
+[KoopmanTD3] Total T: 3200 Episode Num: 16 Episode T: 200 Reward: -1475.716

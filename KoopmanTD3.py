@@ -42,9 +42,10 @@ class KoopmanTD3(object):
 
         self.world_model = KoopmanWorldModel(state_dim, num_centers, action_dim, dt).to(device)
         self.v_hat = TorchKoopmanVHat(self.world_model).to(device)
-        # Optimize world model parameters. L in v_hat is fixed to Identity (or could be trained if loss added)
+        # Optimize Lyapunov parameters (L) and World Model parameters (A, B) together
+        # Note: v_hat parameters includes the underlying world_model parameters due to the reference.
         self.model_optimizer = torch.optim.Adam(
-            self.world_model.parameters(),
+            self.v_hat.parameters(),
             lr=lr
         )
 
@@ -52,21 +53,29 @@ class KoopmanTD3(object):
 
         self.max_action = max_action
         self.gamma = gamma
-        self.horizon = horizon
-        self.clf_weight = clf_weight
+        self.horizon = 10 # Increased horizon for swing up
+        self.clf_weight = 0.1 # Reduced from 1.0 to allow exploration/swing-up violation
         self.beta = beta
         self.rho = rho
 
         self.total_it = 0
+
+        # Target State for Pendulum-v1 stabilization: [cos=1, sin=0, dot=0]
+        # Assuming state format [cos, sin, dot]
+        self.target_state = torch.tensor([1.0, 0.0, 0.0], device=device)
 
     def select_action(self, state, use_filter=True):
         state_t = torch.FloatTensor(state.reshape(1, -1)).to(device)
         u_nom = self.actor(state_t)
 
         if use_filter:
+            # Shift state to error coordinates for QP/Model
+            # e = x - x_target
+            state_error = state_t - self.target_state.unsqueeze(0)
+
             # For inference, we use the filter but we don't need gradients
             with torch.no_grad():
-                u_safe = self.qp_filter(u_nom, state_t, self.v_hat)
+                u_safe = self.qp_filter(u_nom, state_error, self.v_hat)
             return u_safe.cpu().data.numpy().flatten()
         else:
             return u_nom.cpu().data.numpy().flatten()
@@ -96,11 +105,26 @@ class KoopmanTD3(object):
         # Sample replay buffer
         state, action, next_state, reward, not_done = replay_buffer.sample(batch_size)
 
+        # Compute Error States for World Model Training
+        # We want the model to learn dynamics of the error state e = x - target
+        # e_{t+1} = x_{t+1} - target
+        # e_t = x_t - target
+        # Model: e_{t+1} = F(e_t, u_t)
+        # This is equivalent to learning x_{t+1} = F(x_t - target, u_t) + target if linear?
+        # Actually, simpler: Just learn the dynamics of x.
+        # BUT: The Lyapunov function V(x) must be 0 at x_target.
+        # If we use Koopman on x directly, V(x) -> 0 at x=0 (implied by origin).
+        # So we MUST shift coordinates for the Koopman Model to be centered at Target.
+
+        target = self.target_state.unsqueeze(0)
+        state_e = state - target
+        next_state_e = next_state - target
+
         # ----------------------------
-        # 1. Update World Model
+        # 1. Update World Model (on error coordinates)
         # ----------------------------
         # Loss: Prediction + Consistency + Stability
-        model_loss = self.world_model.loss(state, action, next_state, beta=self.beta, rho=self.rho)
+        model_loss = self.world_model.loss(state_e, action, next_state_e, beta=self.beta, rho=self.rho)
 
         self.model_optimizer.zero_grad()
         model_loss.backward()
@@ -111,49 +135,47 @@ class KoopmanTD3(object):
         # ----------------------------
         # Rollout x_0 -> u_0 -> x_1 ...
         # Start from sampled states
-        curr_state = state
+        curr_state = state # Actual state
         rollout_return = 0
 
         for t in range(self.horizon):
-            # Policy action
+            # Policy action (Actor sees actual state)
             u_nom = self.actor(curr_state)
 
-            # Safe action via QP Filter
+            # Safe action via QP Filter (QP sees Error State)
+            # e = x - target
+            curr_state_e = curr_state - target
+
             # Crucial: Detach x in QP gradient to avoid higher order instability?
             # User instructions: "Implementation choice: detach x in QP layer"
-            # u_safe = QP(x.detach(), u_nom)
 
-            # Note: QPFilter in lib takes (u_nom, x, v_hat).
-            # We should pass x.detach() as the 'x' argument, but keep u_nom with grads.
-            # v_hat depends on x, so lie derivatives depend on x.
-            # If we detach x, we compute LfV(x_det), LgV(x_det) which are constant w.r.t current graph.
-            # Then u_safe depends on u_nom (grad) and these constants.
+            u_safe = self.qp_filter(u_nom, curr_state_e.detach(), self.v_hat)
 
-            u_safe = self.qp_filter(u_nom, curr_state.detach(), self.v_hat)
+            # Predict next state using World Model (on error coordinates)
+            # e_{t+1} = WorldModel(e_t, u_safe)
+            # x_{t+1} = e_{t+1} + target
 
-            # Predict next state using World Model
-            # x_{t+1} = WorldModel(x_t, u_safe)
-            # Here we need gradients through x_t to flow from x_{t+1} back to x_t (for previous actions),
-            # AND through u_safe to u_nom to actor parameters.
+            # Note: We pass curr_state_e WITH gradients here for rollout backprop
+            # But QP used detached version.
+            # Wait, if we use detached for QP, u_safe doesn't depend on x gradient?
+            # Yes, u_safe depends on u_nom (grad) and x (detached).
+            # So d(u_safe)/d(theta) flows. d(u_safe)/d(x) is blocked.
+            # But x_{t+1} depends on x_t via model dynamics.
 
-            x_next_hat, z, z_next = self.world_model(curr_state, u_safe)
+            # World Model forward:
+            x_next_hat_e, z, z_next = self.world_model(curr_state_e, u_safe)
 
-            # Calculate reward
-            # Assuming Pendulum env for now. Ideally this is configurable.
+            # Recover actual state for next step
+            x_next_hat = x_next_hat_e + target
+
+            # Calculate reward on actual state
             r_t = self.pendulum_reward(curr_state, u_safe)
 
-            # Calculate CLF violation delta for penalty
+            # Calculate CLF violation delta for penalty (on Error State)
             # Delta = max(0, LgV*u + LfV + cV)
-            # We re-compute derivatives to get the value for loss (optional: detach or not?)
-            # The penalty encourages policy to output feasible actions.
-            # Use current state with grads?
-            # "The penalty encourages policy to output feasible actions" -> yes, we need grad of delta w.r.t u_safe (and u_nom).
-            # We already computed LfV, LgV inside QP filter with detached x.
-            # Let's re-use them or re-compute. Since QP returns u_safe, we can check violation.
-            # Using detached x for derivatives is consistent with the QP construction.
 
             with torch.no_grad():
-                V, LfV, LgV = self.v_hat.lie_derivatives(curr_state.detach())
+                V, LfV, LgV = self.v_hat.lie_derivatives(curr_state_e.detach())
 
             # CLF constraint: LgV * u + LfV <= -c * V  => LgV*u + LfV + cV <= 0
             c = 0.1 # Should match QP filter c

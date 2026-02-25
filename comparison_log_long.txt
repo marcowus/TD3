@@ -1,0 +1,63 @@
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+===== Running TD3 Baseline =====
+Running TD3 on Pendulum-v1 seed 555
+/home/jules/.pyenv/versions/3.12.12/lib/python3.12/site-packages/gym/utils/passive_env_checker.py:233: DeprecationWarning: `np.bool8` is a deprecated alias for `np.bool_`.  (Deprecated NumPy 1.24)
+  if not isinstance(terminated, (bool, np.bool8)):
+---------------------------------------
+Evaluation over 10 episodes: -1331.352
+---------------------------------------
+[TD3] Total T: 200 Episode Num: 1 Episode T: 200 Reward: -1165.833
+[TD3] Total T: 400 Episode Num: 2 Episode T: 200 Reward: -1648.160
+[TD3] Total T: 600 Episode Num: 3 Episode T: 200 Reward: -1374.256
+[TD3] Total T: 800 Episode Num: 4 Episode T: 200 Reward: -1292.386
+[TD3] Total T: 1000 Episode Num: 5 Episode T: 200 Reward: -1681.719
+---------------------------------------
+Evaluation over 10 episodes: -1331.352
+---------------------------------------
+[TD3] Total T: 1200 Episode Num: 6 Episode T: 200 Reward: -1622.514
+[TD3] Total T: 1400 Episode Num: 7 Episode T: 200 Reward: -1731.745
+[TD3] Total T: 1600 Episode Num: 8 Episode T: 200 Reward: -1841.831
+[TD3] Total T: 1800 Episode Num: 9 Episode T: 200 Reward: -1722.677
+[TD3] Total T: 2000 Episode Num: 10 Episode T: 200 Reward: -1722.817
+---------------------------------------
+Evaluation over 10 episodes: -1639.895
+---------------------------------------
+[TD3] Total T: 2200 Episode Num: 11 Episode T: 200 Reward: -1681.534
+[TD3] Total T: 2400 Episode Num: 12 Episode T: 200 Reward: -1578.205
+[TD3] Total T: 2600 Episode Num: 13 Episode T: 200 Reward: -1417.532
+[TD3] Total T: 2800 Episode Num: 14 Episode T: 200 Reward: -1505.000
+[TD3] Total T: 3000 Episode Num: 15 Episode T: 200 Reward: -1153.068
+---------------------------------------
+Evaluation over 10 episodes: -1432.501
+---------------------------------------
+[TD3] Total T: 3200 Episode Num: 16 Episode T: 200 Reward: -1404.372
+[TD3] Total T: 3400 Episode Num: 17 Episode T: 200 Reward: -1378.196
+[TD3] Total T: 3600 Episode Num: 18 Episode T: 200 Reward: -1270.680
+[TD3] Total T: 3800 Episode Num: 19 Episode T: 200 Reward: -1509.998
+[TD3] Total T: 4000 Episode Num: 20 Episode T: 200 Reward: -1126.240
+---------------------------------------
+Evaluation over 10 episodes: -1166.172
+---------------------------------------
+[TD3] Total T: 4200 Episode Num: 21 Episode T: 200 Reward: -1513.105
+[TD3] Total T: 4400 Episode Num: 22 Episode T: 200 Reward: -965.200
+[TD3] Total T: 4600 Episode Num: 23 Episode T: 200 Reward: -919.792
+[TD3] Total T: 4800 Episode Num: 24 Episode T: 200 Reward: -805.599
+[TD3] Total T: 5000 Episode Num: 25 Episode T: 200 Reward: -792.553
+---------------------------------------
+Evaluation over 10 episodes: -686.376
+---------------------------------------
+[TD3] Total T: 5200 Episode Num: 26 Episode T: 200 Reward: -720.300
+[TD3] Total T: 5400 Episode Num: 27 Episode T: 200 Reward: -1272.976
+[TD3] Total T: 5600 Episode Num: 28 Episode T: 200 Reward: -659.617
+[TD3] Total T: 5800 Episode Num: 29 Episode T: 200 Reward: -885.429
+[TD3] Total T: 6000 Episode Num: 30 Episode T: 200 Reward: -785.629
+---------------------------------------
+Evaluation over 10 episodes: -1042.200
+---------------------------------------
+[TD3] Total T: 6200 Episode Num: 31 Episode T: 200 Reward: -742.186
+[TD3] Total T: 6400 Episode Num: 32 Episode T: 200 Reward: -526.349
+[TD3] Total T: 6600 Episode Num: 33 Episode T: 200 Reward: -571.467
+[TD3] Total T: 6800 Episode Num: 34 Episode T: 200 Reward: -519.850

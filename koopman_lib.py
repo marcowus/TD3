@@ -247,7 +247,7 @@ class QPFilter(nn.Module):
         a = LgV
         b = LfV + c * V
 
-        p_delta = 1000.0 # High penalty for violation
+        p_delta = 10.0 # Softer penalty to allow swing up through barrier
 
         # Candidates
         candidates = []

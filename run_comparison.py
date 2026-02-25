@@ -130,22 +130,31 @@ def run_experiment(agent_type, env_name, seed, max_timesteps, start_timesteps, b
             episode_num += 1
 
         # Evaluate episode
-        if (t + 1) % 5000 == 0:
-            evaluations.append(eval_policy(policy, env_name, seed))
+        if (t + 1) % 1000 == 0:
+            avg_rew = eval_policy(policy, env_name, seed)
+            evaluations.append(avg_rew)
             np.save(f"./results/{agent_type}_{env_name}_{seed}", evaluations)
+
+            if avg_rew > -300:
+                print(f"!!! [{agent_type}] Standing Up / Solving Task! Avg Reward: {avg_rew:.2f} !!!")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--env", default="Pendulum-v1")
     parser.add_argument("--seed", default=0, type=int)
-    parser.add_argument("--steps", default=30000, type=int) # Short run for demo
+    parser.add_argument("--steps", default=30000, type=int)
+    parser.add_argument("--agent", default="all", type=str)
     args = parser.parse_args()
 
     if not os.path.exists("./results"):
         os.makedirs("./results")
 
-    # Run TD3
-    run_experiment("TD3", args.env, args.seed, args.steps, 1000, 256, 0.1)
+    # Run TD3 for comparison
+    if args.agent in ["all", "TD3"]:
+        print("===== Running TD3 Baseline =====")
+        run_experiment("TD3", args.env, args.seed, args.steps, 1000, 256, 0.1)
 
     # Run KoopmanTD3
-    run_experiment("KoopmanTD3", args.env, args.seed, args.steps, 1000, 256, 0.1)
+    if args.agent in ["all", "KoopmanTD3"]:
+        print("\n===== Running KoopmanTD3 (Our Method) =====")
+        run_experiment("KoopmanTD3", args.env, args.seed, args.steps, 1000, 256, 0.1)
