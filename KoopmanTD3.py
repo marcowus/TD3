@@ -1,9 +1,8 @@
-import copy
 import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from koopman_lib import WendlandKernel, KoopmanWorldModel, TorchKoopmanVHat, QPFilter
+from koopman_lib import KoopmanWorldModel, TorchKoopmanVHat, QPFilter
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
